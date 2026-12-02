@@ -355,8 +355,13 @@ function renderTemplatesPage() {
         </div>
         <div style="display:flex; flex-wrap:wrap; gap:8px;" id="outilsCatalogueList">
           ${outils.length ? outils.map((o, idx) => `
-            <span style="display:inline-flex; align-items:center; gap:6px; background:var(--surface2); border:1px solid var(--border); border-radius:20px; padding:5px 12px; font-family:'IBM Plex Mono',monospace; font-size:.8rem;">
-              ${escHtml(o)}
+            <span style="display:inline-flex; align-items:center; gap:6px; background:var(--surface2); border:1px solid var(--border); border-radius:20px; padding:4px 10px 4px 12px; font-family:'IBM Plex Mono',monospace; font-size:.8rem;">
+              <input type="text" value="${escHtml(o)}" size="${Math.max(o.length, 3)}"
+                style="background:none; border:none; border-bottom:1px solid transparent; color:var(--text); font-family:inherit; font-size:inherit; outline:none; padding:1px 0;"
+                onfocus="this.style.borderBottomColor='var(--green)'"
+                onblur="this.style.borderBottomColor='transparent'; finishEditOutil()"
+                oninput="this.size = Math.max(this.value.length, 3); updateOutil(${idx}, this.value)"
+                onkeydown="if(event.key==='Enter') this.blur()">
               <button onclick="removeOutil(${idx})" style="background:none; border:none; color:var(--red); cursor:pointer; font-size:1rem; line-height:1; padding:0;" title="Supprimer">×</button>
             </span>
           `).join('') : '<p style="color:var(--muted); font-size:.82rem;">Aucun outil enregistré dans le catalogue.</p>'}
@@ -476,6 +481,19 @@ function removeOutil(idx) {
   outils.splice(idx, 1);
   save();
   renderTemplatesPage();
+}
+
+  function updateOutil(idx, val) {
+  outils[idx] = val;
+  save();
+}
+
+function finishEditOutil() {
+  // Nettoie les éventuels champs laissés vides et retrie par ordre alphabétique
+  outils = outils.map(o => o.trim()).filter(Boolean);
+  outils.sort((a, b) => a.localeCompare(b, 'fr', { sensitivity: 'base', numeric: true }));
+  save();
+  renderTemplatesPage(); // Met à jour l'ordre des pastilles et les menus déroulants "Piocher un outil"
 }
 
 function pickOutilForTemplate(ti, val) {
